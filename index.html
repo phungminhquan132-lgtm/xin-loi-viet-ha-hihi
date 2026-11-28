@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Xin lỗi Việt Hà 💗</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+body {
+    background: #08020c;
+    overflow: hidden;
+    height: 100vh;
+    font-family: Arial, sans-serif;
+}
+canvas {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+.message {
+    position: absolute;
+    top: 77%;
+    width: 100%;
+    text-align: center;
+    color: #ffb6d9;
+    z-index: 5;
+    padding: 15px;
+}
+.message h1 {
+    font-size: 30px;
+    text-shadow: 0 0 15px #ff1493;
+    animation: glow 2s infinite alternate;
+}
+.message p {
+    margin-top: 15px;
+    font-size: 17px;
+    line-height: 1.7;
+}
+@keyframes glow {
+    from { text-shadow: 0 0 5px #ff1493; }
+    to { text-shadow: 0 0 25px #ff69b4; }
+}
+</style>
+</head>
+<body>
+<canvas id="heart"></canvas>
+<div class="message">
+    <h1>💗 Xin lỗi Việt Hà 💗</h1>
+    <p>
+        Mình biết mình đã làm bạn buồn.<br>
+        Mình thật lòng xin lỗi vì tất cả.<br>
+        Mong bạn đừng giận mình nữa nhé!<br>
+        <b>Mình mong bạn có thể tha thứ cho mình. 💕</b>
+    </p>
+</div>
+<script>
+const canvas = document.getElementById("heart");
+const ctx = canvas.getContext("2d");
+let w, h, time = 0;
+let stars = [];
+let particles = [];
+function resize() {
+    w = canvas.width = innerWidth;
+    h = canvas.height = innerHeight;
+    stars = Array.from({length:150}, () => ({
+        x: Math.random()*w,
+        y: Math.random()*h,
+        size: Math.random()*2,
+        alpha: Math.random()
+    }));
+}
+window.addEventListener("resize", resize);
+resize();
+function heart(t) {
+    return {
+        x: 16*Math.pow(Math.sin(t),3),
+        y: -(13*Math.cos(t)-5*Math.cos(2*t)
+        -2*Math.cos(3*t)-Math.cos(4*t))
+    };
+}
+function drawHeart() {
+    let scale = Math.min(w,h)/43;
+    let cx = w/2;
+    let cy = h*0.39;
+    for(let layer=0; layer<75; layer++) {
+        ctx.beginPath();
+        for(let i=0; i<=500; i++) {
+            let t = i/500*Math.PI*2;
+            let p = heart(t);
+            let wave = Math.sin(t*15+time*0.04+layer)*0.12;
+            let s = scale*(0.4+layer*0.008+wave);
+            let rotation = Math.sin(time*0.005+layer)*0.015;
+            let x = p.x*s;
+            let y = p.y*s;
+            let px = cx+x*Math.cos(rotation)-y*Math.sin(rotation);
+            let py = cy+x*Math.sin(rotation)+y*Math.cos(rotation);
+            if(i===0) ctx.moveTo(px,py);
+            else ctx.lineTo(px,py);
+        }
+        const colors = [
+            "#ff1493",
+            "#ff69b4",
+            "#ff85c1",
+            "#ffb6d9",
+            "#ffd6e8"
+        ];
+        ctx.strokeStyle = colors[layer%5];
+        ctx.lineWidth = 1.5;
+        ctx.globalAlpha = 0.35+Math.random()*0.4;
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = "#ff1493";
+        ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+    ctx.shadowBlur=0;
+}
+function drawCenter() {
+    let scale = Math.min(w,h)/43;
+    ctx.save();
+    ctx.translate(w/2,h*0.39);
+    ctx.scale(scale*0.65,scale*0.65);
+    ctx.beginPath();
+    for(let i=0;i<=200;i++) {
+        let p=heart(i/200*Math.PI*2);
+        if(i===0) ctx.moveTo(p.x,p.y);
+        else ctx.lineTo(p.x,p.y);
+    }
+    ctx.closePath();
+    ctx.fillStyle="#08020c";
+    ctx.shadowColor="#ffb6d9";
+    ctx.shadowBlur=25;
+    ctx.fill();
+    ctx.strokeStyle="#ffd6e8";
+    ctx.lineWidth=2;
+    ctx.stroke();
+    ctx.restore();
+}
+function drawStars() {
+    stars.forEach(s=>{
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+        ctx.fillStyle=`rgba(255,182,217,${s.alpha})`;
+        ctx.fill();
+    });
+}
+function drawLight() {
+    if(Math.random()<0.04) {
+        particles.push({
+            x:Math.random()*w,
+            y:Math.random()*h,
+            life:1
+        });
+    }
+    particles.forEach((p,i)=>{
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,2,0,Math.PI*2);
+        ctx.fillStyle="#ffb6d9";
+        ctx.shadowBlur=15;
+        ctx.shadowColor="#ff1493";
+        ctx.fill();
+        p.x-=2;
+        p.y+=2;
+        p.life-=0.02;
+        if(p.life<=0) particles.splice(i,1);
+    });
+    ctx.shadowBlur=0;
+}
+function animate() {
+    ctx.fillStyle="#08020c";
+    ctx.fillRect(0,0,w,h);
+    drawStars();
+    drawHeart();
+    drawCenter();
+    drawLight();
+    time++;
+    requestAnimationFrame(animate);
+}
+animate();
+</script>
+</body>
+</html>
